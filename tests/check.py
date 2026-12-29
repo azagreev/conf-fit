@@ -83,6 +83,7 @@ def validate():
     fm=yaml.safe_load(skill.split('---\n')[1])
     check(fm['name']==name and fm['description'] and '# Product conference selector · v'+version in skill.splitlines(),'YAML')
     check(all(f'`{k}`' in skill for k in servers) and 'Before each tool call' in skill and
+          skill.count(ref['mcp_ownership'])==1 and
           'Do not substitute a standalone server.' in skill,'tool ownership')
     check('references/sources.md' in skill and len(re.findall(r'^\| \[',src,re.M))==82 and re.findall(r'\]\((https?://[^)]+)\)',src)==ref['urls'],'sources')
     check(all(skill.count(ref[x])==1 for x in ['rule','delta']),'validated wording')

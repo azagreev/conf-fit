@@ -18,7 +18,8 @@ with TemporaryDirectory() as t:
     for folder in ['docs','plugin','dist','tests']:
         shutil.copytree(source.parent/folder,Path(t)/folder)
     shutil.copyfile(source.parent/'LICENSE',Path(t)/'LICENSE')
-    version=v.load('contract.json')['version']
+    contract=v.load('contract.json')
+    version=contract['version']
     for file,old,new,message in [
         ('Acceptance-0.5.md','FR-40','FR-99','criteria'),
         ('Product-Conference-Selector-PRD.md',f'"version": "{version}"','"version": "0.0.0"','PRD manifests'),
@@ -34,18 +35,26 @@ with TemporaryDirectory() as t:
     archive=Path(t)/'dist'/f'Product-Conference-Selector-{version}.zip'
     initial=archive.read_bytes()
     with zipfile.ZipFile(archive) as z:files={f:z.read(f) for f in z.namelist()}
+    skill=v.locate('SKILL.md').relative_to(Path(t)/'plugin').as_posix()
     for file,old,new,message in [
         ('.app.json',b'asdk_app_',b'wrong_app_','app mapping'),
         ('.codex-plugin/plugin.json',b'./.mcp.json',b'./mcp.json','compatibility manifest'),
         ('.mcp.json',b'confcal.rpa.icu',b'example.invalid','compatibility MCP'),
-        ('mcp.json',b'mcp:read',b'mcp:write','MCP changed')]:
+        ('mcp.json',b'mcp:read',b'mcp:write','MCP changed'),
+        (skill,contract['mcp_ownership'].encode(),b'','tool ownership')]:
         p=Path(t)/'plugin'/file
-        if old not in files[file]:raise AssertionError(file)
-        p.write_bytes(files[file].replace(old,new,1))
+        originals={p:files[file]}
+        if file==skill:
+            # Keep the embedded skill in sync so only the ownership rule can reject this case.
+            prd=v.locate('Product-Conference-Selector-PRD.md')
+            originals[prd]=prd.read_bytes()
+        for path,data in originals.items():
+            if old not in data:raise AssertionError(path)
+            path.write_bytes(data.replace(old,new,1))
         with zipfile.ZipFile(archive,'w') as z:
             for f,data in files.items():z.writestr(f,p.read_bytes() if f==file else data)
         reject(v.validate,message)
-        p.write_bytes(files[file])
+        for path,data in originals.items():path.write_bytes(data)
     archive.write_bytes(initial)
     with (source/'archive.csv').open(encoding='utf-8') as inp:orig=list(csv.DictReader(inp))
     for i,col,value,label in [(2,'ranking','BCA','blocked'),(1,'advice','B','leader'),(11,'s','110','s/ask'),(4,'advice','A','conditional')]:
@@ -55,4 +64,4 @@ with TemporaryDirectory() as t:
         with f.open('w',encoding='utf-8',newline='') as out:
             w=csv.DictWriter(out,list(rows[0]));w.writeheader();w.writerows(rows)
         reject(lambda:v.replay(f),label)
-print('PASS 12 negative controls')
+print('PASS 13 negative controls')

@@ -2,6 +2,7 @@
   "rule": "- s measures transferability of the documented approach:\n  - 1: the mechanism applies under the user's known conditions or explicitly covers the relevant alternatives when a material condition is unknown.\n  - 0.5: the mechanism is relevant, but applicability depends on an unverified condition.\n  - 0: the mechanism is irrelevant or incompatible with a known condition.\n\n  Do not infer applicability from missing evidence, industry, company size, brand or speaker reputation.",
   "delta": "Treat a documented incompatibility between the user's known constraints and all available approaches to a mandatory question as a hard failure. Exclude it whenever discovered. Unknown applicability alone is not a hard failure.",
   "version": "0.5.1",
+  "mcp_ownership": "Verify that the catalog belongs to this plugin and the endpoint matches its manifest. If ownership is ambiguous or missing, skip the affected catalog and disclose the limitation.",
   "mcp": "bed6eb2eea3c1fec2c4c5f3b4337d9bbbc65b3335e49a1863f9d82751f5e6191",
   "apps": {
     "exa": "asdk_app_69ea4ed2cf7c8191b742ef3622479ddd",
