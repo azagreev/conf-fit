@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "conf-fit-d183",
+  "version": "0.5.1-d183.1",
+  "description": "Conf Fit D1.8.3 prerelease for testing four MCP connections with minimal settings."
+}
