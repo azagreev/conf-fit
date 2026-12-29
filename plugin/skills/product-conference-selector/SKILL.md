@@ -3,7 +3,7 @@ name: product-conference-selector
 description: Help users choose, compare, or decide whether to attend product management conferences based on specific work questions, transferable cases, and accessible sessions. Use for conference shortlists and attendance decisions. Do not use for event promotion, speaking submissions, or booking.
 ---
 
-# Product conference selector · v0.5
+# Product conference selector · v0.5.1
 
 Respond in the user's language. Help the user make a decision, including skipping all options.
 
@@ -22,6 +22,8 @@ Proceed when the decision and context, at least one answerable question, desired
 Assign Q1…Qn. Use relative weights 3 for high, 2 for medium, 1 for low, equal by default. Honor explicit positive numerical weights instead. Track mandatory questions separately. Show the brief and weights.
 
 ## 2. Find and verify
+
+Before each tool call in this plugin, check the source, connection, authorization requirements, tool availability and arguments against the schema in the active profile. Repeat after login. For direct MCP use only `conf-fit-confcal` for confcal and `conf-fit-mind-the-product` for Mind the Product. Verify that the catalog belongs to this plugin and the endpoint matches its manifest. If ownership is ambiguous or missing, skip the affected catalog and disclose the limitation. Do not substitute a standalone server. For Exa and Firecrawl match the app identifiers to the plugin’s app manifest where exposed. In integration tests require matching connector IDs and report shared access separately.
 
 Default to full mode. After intake check for the two required capabilities (Exa and Firecrawl) and optional confcal and Mind the Product. Respect a fixed list and all browsing restrictions. Never change configuration, request credentials in chat, or use another person's connection.
 

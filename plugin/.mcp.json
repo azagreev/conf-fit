@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "conf-fit-confcal": {
+      "type": "streamable-http",
+      "url": "https://confcal.rpa.icu/mcp"
+    },
+    "conf-fit-mind-the-product": {
+      "type": "streamable-http",
+      "url": "https://www.mindtheproduct.com/api/mcp/"
+    }
+  }
+}

@@ -1,7 +1,13 @@
 {
   "rule": "- s measures transferability of the documented approach:\n  - 1: the mechanism applies under the user's known conditions or explicitly covers the relevant alternatives when a material condition is unknown.\n  - 0.5: the mechanism is relevant, but applicability depends on an unverified condition.\n  - 0: the mechanism is irrelevant or incompatible with a known condition.\n\n  Do not infer applicability from missing evidence, industry, company size, brand or speaker reputation.",
   "delta": "Treat a documented incompatibility between the user's known constraints and all available approaches to a mandatory question as a hard failure. Exclude it whenever discovered. Unknown applicability alone is not a hard failure.",
-  "mcp": "07afa6b607777db480056d0437499cf09f56278640c05694c53a0244e42fa34c",
+  "version": "0.5.1",
+  "mcp_ownership": "Verify that the catalog belongs to this plugin and the endpoint matches its manifest. If ownership is ambiguous or missing, skip the affected catalog and disclose the limitation.",
+  "mcp": "bed6eb2eea3c1fec2c4c5f3b4337d9bbbc65b3335e49a1863f9d82751f5e6191",
+  "apps": {
+    "exa": "asdk_app_69ea4ed2cf7c8191b742ef3622479ddd",
+    "firecrawl": "asdk_app_6a314a73f8ac819195b0d55e36b9c609"
+  },
   "urls": [
     "https://it-picnic.ru/%D0%98%D0%A2-%D0%9F%D0%B8%D0%BA%D0%BD%D0%B8%D0%BA_2026_%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BB%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D0%B8%D0%B5%D0%B2.pdf",
     "https://confcal.rpa.icu/agents",

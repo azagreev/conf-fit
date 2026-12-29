@@ -1,0 +1,24 @@
+{
+  "name": "product-conference-selector",
+  "version": "0.5.1",
+  "description": "Помогает выбрать продуктовые конференции по рабочим вопросам, применимости кейсов и доступности докладов.",
+  "author": {
+    "name": "azagreev"
+  },
+  "license": "MIT",
+  "skills": "./skills",
+  "apps": "./.app.json",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Product Conference Selector",
+    "shortDescription": "Подбор конференций",
+    "longDescription": "Ищет программы конференций через Exa и Firecrawl. Для дополнительного поиска подключает каталоги confcal и Mind the Product.",
+    "category": "Productivity",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Помоги выбрать конференцию под мою продуктовую задачу."
+    ]
+  }
+}

@@ -51,19 +51,40 @@ def validate():
     doc=read('Product-Conference-Selector-PRD.md');skill=read('SKILL.md');src=read('sources.md')
     ac=read('Acceptance-0.5.md'); ref=load('contract.json')
     name='product-conference-selector';prefix='skills/'+name+'/'
-    with zipfile.ZipFile(root.parent/'dist'/'Product-Conference-Selector-0.5.0.zip') as z:
-        check(len(z.namelist())==4 and z.testzip() is None,'archive')
-        for f in z.namelist():check(z.read(f)==(root.parent/'plugin'/f).read_bytes(),'bundle')
+    version=ref['version']
+    plugin=root.parent/'plugin'
+    files={'plugin.json','mcp.json','.app.json','.codex-plugin/plugin.json','.mcp.json',
+           'LICENSE',prefix+'SKILL.md',prefix+'references/sources.md'}
+    check({p.relative_to(plugin).as_posix() for p in plugin.rglob('*') if p.is_file()}==files,'plugin files')
+    with zipfile.ZipFile(root.parent/'dist'/f'Product-Conference-Selector-{version}.zip') as z:
+        check(sorted(z.namelist())==sorted(files) and z.testzip() is None,'archive')
+        for f in files:check(z.read(f)==(plugin/f).read_bytes(),'bundle')
+        check(z.read('LICENSE')==(root.parent/'LICENSE').read_bytes(),'license')
         manifest=json.loads(z.read('plugin.json'));mcp=json.loads(z.read('mcp.json'))
-        check(manifest['version']=='0.5.0' and manifest['name']==name,'manifest')
+        apps=json.loads(z.read('.app.json'))
+        legacy=json.loads(z.read('.codex-plugin/plugin.json'))
+        check(manifest['version']==version and manifest['name']==name and
+              manifest['$schema']=='https://agent-plugins.org/schemas/1.0.0/plugin.schema.json','manifest')
+        openai=manifest['extensions']['com.openai']
+        check(openai['apps']=='./.app.json' and
+              apps=={'apps':{k:{'id':v,'required':True} for k,v in ref['apps'].items()}} and
+              all(app['required'] is True for app in apps['apps'].values()),'app mapping')
+        check(legacy=={**{k:manifest[k] for k in ('name','version','description','author','license')},
+                       'skills':'./skills','apps':openai['apps'],'mcpServers':'./.mcp.json',
+                       'interface':openai['interface']},'compatibility manifest')
         check(hashlib.sha256(z.read('mcp.json')).hexdigest()==ref['mcp'],'MCP changed')
-        check(set(mcp['mcpServers'])=={'exa','firecrawl','mind-the-product','confcal'},'server list')
-        check(z.read(prefix+'SKILL.md')==skill.encode() and z.read(prefix+'references/sources.md')==src.encode(),'bundle')
-    check([json.loads(x) for x in re.findall(r'```json\n(.*?)\n```',doc,re.S)]==[manifest,mcp],'PRD manifests')
+        servers=mcp['mcpServers']
+        check(set(servers)=={'conf-fit-confcal','conf-fit-mind-the-product'},'server list')
+        endpoints={k:{'type':v['type'],'url':v['url']} for k,v in servers.items()}
+        check(json.loads(z.read('.mcp.json'))=={'mcpServers':endpoints},'compatibility MCP')
+    check([json.loads(x) for x in re.findall(r'```json\n(.*?)\n```',doc,re.S)]==[manifest,mcp,apps],'PRD manifests')
     check(doc.split('```markdown\n')[1].split('\n```')[0].strip()==skill.strip(),'PRD skill')
     check(doc.split('## Приложение А. ')[1].strip()==src[2:].strip(),'source appendix')
     fm=yaml.safe_load(skill.split('---\n')[1])
-    check(fm['name']==name and fm['description'] and 'v0.5' in skill,'YAML')
+    check(fm['name']==name and fm['description'] and '# Product conference selector · v'+version in skill.splitlines(),'YAML')
+    check(all(f'`{k}`' in skill for k in servers) and 'Before each tool call' in skill and
+          skill.count(ref['mcp_ownership'])==1 and
+          'Do not substitute a standalone server.' in skill,'tool ownership')
     check('references/sources.md' in skill and len(re.findall(r'^\| \[',src,re.M))==82 and re.findall(r'\]\((https?://[^)]+)\)',src)==ref['urls'],'sources')
     check(all(skill.count(ref[x])==1 for x in ['rule','delta']),'validated wording')
     check('C >= 50' in skill and 'c = 1 on every mandatory question' in skill and 'sum(w*c*s)' in skill and 'sum(w*c*d)' in skill,'formula')
@@ -71,8 +92,10 @@ def validate():
     check(ac.split('\n\n',1)[1].strip()==doc[doc.index('### 5.2.'):doc.index('## 6.')].strip(),'criteria')
     ids=['%s-%02d'%(prefix,i) for prefix,n in [('FR',40),('S',12),('G',6)] for i in range(1,n+1)]
     check(re.findall(r'^\| ((?:FR|S|G)-\d\d) ',ac,re.M)==ids,'ID sequence')
-    check([r[0] for r in list(csv.reader(read('manual.csv').splitlines()))[1:]]==ids,'manual checklist')
-    print('PASS package, YAML, 2 JSON blocks, 4 MCP, 82 sources, 58 IDs, embedded skill, scope and S+')
+    manual=list(csv.reader(read('manual.csv').splitlines()))[1:]
+    check([r[0] for r in manual]==ids,'manual checklist')
+    check('| '+' | '.join(manual[15][:3])+' |' in ac,'FR-16')
+    print('PASS package, YAML, 3 JSON blocks, 2 apps, 2 MCP, 82 sources, 58 IDs, embedded skill, scope and S+')
     for idx in [0,1]:
         sessions=[]
         for l in doc.split('### Пример ответа на тестовых данных')[1].split('## 7.')[0].splitlines():
