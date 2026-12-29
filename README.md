@@ -68,3 +68,7 @@ codex plugin add product-conference-selector@conf-fit
 Для пилотной версии проверены установка из GitHub в Codex CLI и приватный импорт ZIP в ChatGPT. [Регрессионные тесты](tests/README.md) используют учебные программы. Поиск с живыми подключениями в обоих клиентах ещё не проверен сквозным тестом.
 
 [Требования](docs/Product-Conference-Selector-PRD.md) · [Критерии приёмки](docs/Acceptance-0.5.md) · [SKILL.md](plugin/skills/product-conference-selector/SKILL.md) · [Как внести изменения](CONTRIBUTING.md) · [История версий](CHANGELOG.md)
+
+## Лицензия
+
+Conf Fit распространяется по [лицензии MIT](LICENSE). При распространении копий проекта или его существенных частей сохраняйте уведомление об авторских правах и текст лицензии.
