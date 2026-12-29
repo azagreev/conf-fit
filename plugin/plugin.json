@@ -1,6 +1,27 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "product-conference-selector",
-  "version": "0.5.0",
-  "description": "Choose product conferences by work questions, transferable cases and accessible sessions."
+  "version": "0.5.1",
+  "description": "Помогает выбрать продуктовые конференции по рабочим вопросам, применимости кейсов и доступности докладов.",
+  "author": {
+    "name": "azagreev"
+  },
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "apps": "./.app.json",
+      "interface": {
+        "displayName": "Product Conference Selector",
+        "shortDescription": "Подбор конференций",
+        "longDescription": "Ищет программы конференций через Exa и Firecrawl. Для дополнительного поиска подключает каталоги confcal и Mind the Product.",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "defaultPrompt": [
+          "Помоги выбрать конференцию под мою продуктовую задачу."
+        ]
+      }
+    }
+  }
 }

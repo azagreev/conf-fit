@@ -1,15 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "exa": {
-      "type": "streamable-http",
-      "url": "https://mcp.exa.ai/mcp"
-    },
-    "firecrawl": {
-      "type": "streamable-http",
-      "url": "https://mcp.firecrawl.dev/v2/mcp-oauth"
-    },
-    "confcal": {
+    "conf-fit-confcal": {
       "type": "streamable-http",
       "url": "https://confcal.rpa.icu/mcp",
       "extensions": {
@@ -20,7 +12,7 @@
         }
       }
     },
-    "mind-the-product": {
+    "conf-fit-mind-the-product": {
       "type": "streamable-http",
       "url": "https://www.mindtheproduct.com/api/mcp/",
       "extensions": {

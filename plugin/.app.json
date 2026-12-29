@@ -1,0 +1,12 @@
+{
+  "apps": {
+    "exa": {
+      "id": "asdk_app_69ea4ed2cf7c8191b742ef3622479ddd",
+      "required": true
+    },
+    "firecrawl": {
+      "id": "asdk_app_6a314a73f8ac819195b0d55e36b9c609",
+      "required": true
+    }
+  }
+}

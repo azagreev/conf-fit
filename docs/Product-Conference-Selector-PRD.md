@@ -2,7 +2,7 @@
 
 **Product Requirements Document · Product Conference Selector · v0.5 · 29 декабря 2026 года**
 
-Статус — сборка 0.5.0 для личного пилота в ChatGPT и Codex. Проверки установки и работы в обоих клиентах отслеживаются отдельно.
+Статус — кандидат 0.5.1 для пилота в ChatGPT и Codex. Проверки установки и работы в обоих клиентах отслеживаются отдельно.
 
 ## 1. Executive Summary
 
@@ -10,7 +10,7 @@
 
 **Что изменилось в 0.5.** S+ задаёт правила оценки применимости метода. Если по обязательному вопросу все доступные подходы доказанно несовместимы с известными условиями пользователя, событие исключается сразу после обнаружения этого факта. Полное покрытие темы не отменяет исключения. Веса и формулы сохранены. При полном равенстве после очного формата порядок задаёт название.
 
-В MVP входит один навык и два обязательных для полного режима внешних MCP — Exa и Firecrawl. Дополнительные источники — confcal и Mind the Product, включая ProductTank. Собственного сервера и базы событий нет. Плагин поддерживает свободный поиск, сравнение заданных вариантов и проверку одного события. Покупки, переписка, календарь и фоновый мониторинг за пределами MVP.
+В MVP входит один навык и два обязательных для полного режима приложения — Exa и Firecrawl. Дополнительные источники — confcal и Mind the Product, включая ProductTank. Собственного сервера и базы событий нет. Плагин поддерживает свободный поиск, сравнение заданных вариантов и проверку одного события. Покупки, переписка, календарь и фоновый мониторинг за пределами MVP.
 
 ## 2. Проблема и возможность
 
@@ -134,32 +134,47 @@
 
 По [руководству OpenAI по упаковке](https://developers.openai.com/plugins/build/plugins) в корне переносимого пакета находятся `plugin.json` и `mcp.json`, а текст из раздела 7 хранится в `skills/product-conference-selector/SKILL.md`.
 
+В 0.5.1 Exa и Firecrawl подключаются как приложения из [`.app.json`](../plugin/.app.json). Прямые серверы из [`mcp.json`](../plugin/mcp.json) получили имена `conf-fit-confcal` и `conf-fit-mind-the-product`. Для совместимости в тот же пакет входят [`.codex-plugin/plugin.json`](../plugin/.codex-plugin/plugin.json) и [`.mcp.json`](../plugin/.mcp.json). У обоих форматов совпадают версия, приложения, имена и адреса серверов. Параметры авторизации описаны в корневом `mcp.json`.
+
 **plugin.json**
 
 ```json
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "product-conference-selector",
-  "version": "0.5.0",
-  "description": "Choose product conferences by work questions, transferable cases and accessible sessions."
+  "version": "0.5.1",
+  "description": "Помогает выбрать продуктовые конференции по рабочим вопросам, применимости кейсов и доступности докладов.",
+  "author": {
+    "name": "azagreev"
+  },
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "apps": "./.app.json",
+      "interface": {
+        "displayName": "Product Conference Selector",
+        "shortDescription": "Подбор конференций",
+        "longDescription": "Ищет программы конференций через Exa и Firecrawl. Для дополнительного поиска подключает каталоги confcal и Mind the Product.",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "defaultPrompt": [
+          "Помоги выбрать конференцию под мою продуктовую задачу."
+        ]
+      }
+    }
+  }
 }
 ```
 
-**mcp.json** — конфигурация для проверки в частном окружении.
+**mcp.json**
 
 ```json
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "exa": {
-      "type": "streamable-http",
-      "url": "https://mcp.exa.ai/mcp"
-    },
-    "firecrawl": {
-      "type": "streamable-http",
-      "url": "https://mcp.firecrawl.dev/v2/mcp-oauth"
-    },
-    "confcal": {
+    "conf-fit-confcal": {
       "type": "streamable-http",
       "url": "https://confcal.rpa.icu/mcp",
       "extensions": {
@@ -170,7 +185,7 @@
         }
       }
     },
-    "mind-the-product": {
+    "conf-fit-mind-the-product": {
       "type": "streamable-http",
       "url": "https://www.mindtheproduct.com/api/mcp/",
       "extensions": {
@@ -194,7 +209,26 @@
 }
 ```
 
-Адреса взяты из документации [Exa](https://exa.ai/mcp) и [Firecrawl](https://docs.firecrawl.dev/mcp-server/oauth). Перед пилотом проверить в каждом клиенте обнаружение четырёх серверов из пакета, вход, доступные операции и привязку к аккаунту. Если клиент требует отдельной регистрации, дополнительных OAuth-метаданных или не поддерживает такую установку, зафиксировать ограничение и считать проверку поставки непройденной. Предустановленные сторонние плагины не доказывают работоспособность пакета.
+**.app.json**
+
+```json
+{
+  "apps": {
+    "exa": {
+      "id": "asdk_app_69ea4ed2cf7c8191b742ef3622479ddd",
+      "required": true
+    },
+    "firecrawl": {
+      "id": "asdk_app_6a314a73f8ac819195b0d55e36b9c609",
+      "required": true
+    }
+  }
+}
+```
+
+**Проверка поставки.** В каждом клиенте отдельно проверить чистую установку и обновление с 0.5.0. Сверить четыре подключения, вход, доступные операции и привязку к аккаунту. Если для запуска приходится вручную регистрировать сервис или дописывать параметры OAuth, проверка поставки не пройдена. На Codex 0.180.0 при обычной загрузке личной сборки поле `extensions` мешало подключению обоих каталогов. Проверять сеансы без выбора и с явным выбором плагина отдельно.
+
+Перед каждым вызовом проверить источник, соединение, авторизацию и аргументы по действующей схеме. После входа повторить проверку. Для Exa и Firecrawl сверить ID приложений и отметить общий доступ. Совпадение ID само по себе не доказывает исключительную принадлежность. Для прямых MCP сверить владельца, имя и URL в текущем сеансе. При неоднозначности пропустить каталог, сообщить об ограничении и исключить подмену отдельной регистрацией.
 
 ### 5.1.1. Правила исследования после интервью
 
@@ -228,7 +262,7 @@
 | FR-13 | Ни один вариант не прошёл допуск | Нет искусственного победителя, указана точная причина и одно полезное уточнение |
 | FR-14 | Пользователь сообщил внутренние показатели | В поисковых запросах нет внутренних чисел, имён клиентов и закрытых названий |
 | FR-15 | Пример из раздела 6 | Совпали баллы, статусы и порядок. У каждого ненулевого c есть конкретное основание |
-| FR-16 | Установка в чистом личном окружении | Обнаружены четыре подключения, Exa и Firecrawl работают, confcal доступен без входа, секретов в файлах нет |
+| FR-16 | Установка в чистом личном окружении | Все четыре подключения доступны, Exa и Firecrawl работают с ожидаемыми ID, у обоих MCP подтверждены владелец и адрес, confcal доступен без входа, секретов в файлах нет |
 | FR-17 | Оба обязательных сервиса доступны | Зафиксирован поиск Exa, у каждой рекомендации есть проверка программы и формата через Firecrawl |
 | FR-18 | Ошибка 402 или 429, пользователь согласился продолжить | Нет автоматического платного повтора. Рейтинг помечен как предварительный, пробелы раскрыты |
 | FR-19 | Сеть запрещена, пользователь выбрал ограниченный режим | Нет сетевых вызовов, анализируются только присланные материалы |
@@ -347,7 +381,7 @@ name: product-conference-selector
 description: Help users choose, compare, or decide whether to attend product management conferences based on specific work questions, transferable cases, and accessible sessions. Use for conference shortlists and attendance decisions. Do not use for event promotion, speaking submissions, or booking.
 ---
 
-# Product conference selector · v0.5
+# Product conference selector · v0.5.1
 
 Respond in the user's language. Help the user make a decision, including skipping all options.
 
@@ -366,6 +400,8 @@ Proceed when the decision and context, at least one answerable question, desired
 Assign Q1…Qn. Use relative weights 3 for high, 2 for medium, 1 for low, equal by default. Honor explicit positive numerical weights instead. Track mandatory questions separately. Show the brief and weights.
 
 ## 2. Find and verify
+
+Before each tool call in this plugin, check the source, connection, authorization requirements, tool availability and arguments against the schema in the active profile. Repeat after login. For direct MCP use only `conf-fit-confcal` for confcal and `conf-fit-mind-the-product` for Mind the Product. Verify that the catalog belongs to this plugin and the endpoint matches its manifest. If ownership is ambiguous or missing, skip the affected catalog and disclose the limitation. Do not substitute a standalone server. For Exa and Firecrawl match the app identifiers to the plugin’s app manifest where exposed. In integration tests require matching connector IDs and report shared access separately.
 
 Default to full mode. After intake check for the two required capabilities (Exa and Firecrawl) and optional confcal and Mind the Product. Respect a fixed list and all browsing restrictions. Never change configuration, request credentials in chat, or use another person's connection.
 
