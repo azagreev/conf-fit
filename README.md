@@ -33,3 +33,7 @@ codex plugin add product-conference-selector@conf-fit
 - [Тесты и результаты](tests/README.md)
 
 Проверена локальная установка в изолированном профиле Codex CLI. Регрессия использует синтетические программы. Полная проверка с живыми подключениями в обоих клиентах остаётся открытой.
+
+## Участие в проекте
+
+[Как предложить изменение и выпустить версию](CONTRIBUTING.md) · [История изменений](CHANGELOG.md) · [Релизы GitHub](https://github.com/azagreev/conf-fit/releases)

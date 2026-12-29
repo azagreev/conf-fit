@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "product-conference-selector",
+  "version": "0.5.0",
+  "description": "Choose product conferences by work questions, transferable cases and accessible sessions."
+}

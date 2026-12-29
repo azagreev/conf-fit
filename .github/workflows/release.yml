@@ -1,0 +1,57 @@
+name: Verify and release Conf Fit
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install -r tests/requirements.txt
+          python -B tests/check.py
+          python -B tests/check.py tests/new.csv
+          python -B tests/negative.py
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.repository == 'azagreev/conf-fit' && startsWith(github.event.head_commit.message, 'Release v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - name: Check release, publish and verify download
+        shell: bash
+        run: |
+          set -euo pipefail
+          get_file() {
+            gh api "repos/$GH_REPO/contents/$1?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json'
+          }
+          version=$(get_file plugin/plugin.json | jq -er .version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          [[ "$(head -1 <<< "$MESSAGE")" == "Release $tag" ]]
+          file="Product-Conference-Selector-$version.zip"
+          get_file CHANGELOG.md > log.md
+          [[ "$(grep -m1 '^## ' log.md)" == "## $version" ]]
+          awk '/^## / { if (++n==2) exit; next } n==1' log.md > notes.md
+          get_file "dist/$file" > "$file"
+          digest=$(sha256sum "$file" | cut -d' ' -f1)
+          grep -Fq "$digest" notes.md
+          grep -Fq "$file" notes.md
+          gh api "repos/$GH_REPO/git/matching-refs/tags/" --paginate --jq '.[].ref' > refs.txt
+          if grep -Fxq "refs/tags/$tag" refs.txt; then exit 1; fi
+          gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "Conf Fit $tag" --notes-file notes.md
+          [[ "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" == "$GITHUB_SHA" ]]
+          [[ "$(gh release view "$tag" --json isDraft --jq .isDraft)" == false ]]
+          gh release download "$tag" --pattern "$file" --dir downloaded
+          cmp "$file" "downloaded/$file"
+          echo "Verified $tag $GITHUB_SHA $file $digest"

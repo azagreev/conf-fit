@@ -1,0 +1,44 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "exa": {
+      "type": "streamable-http",
+      "url": "https://mcp.exa.ai/mcp"
+    },
+    "firecrawl": {
+      "type": "streamable-http",
+      "url": "https://mcp.firecrawl.dev/v2/mcp-oauth"
+    },
+    "confcal": {
+      "type": "streamable-http",
+      "url": "https://confcal.rpa.icu/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    },
+    "mind-the-product": {
+      "type": "streamable-http",
+      "url": "https://www.mindtheproduct.com/api/mcp/",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://www.mindtheproduct.com/oauth/authorize/",
+            "tokenUrl": "https://www.mindtheproduct.com/api/mcp/oauth/token/",
+            "registrationUrl": "https://www.mindtheproduct.com/api/mcp/oauth/register/",
+            "client": {
+              "mode": "dcr"
+            },
+            "baseScopes": [
+              "mcp:read"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
