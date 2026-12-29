@@ -36,18 +36,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          get_file() {
-            gh api "repos/$GH_REPO/contents/$1?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json'
-          }
-          version=$(get_file plugin/plugin.json | jq -er .version)
+          gh api "repos/$GH_REPO/tarball/$GITHUB_SHA" | tar -xz --strip-components=1
+          version=$(jq -er .version plugin/plugin.json)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
           [[ "$(head -1 <<< "$MESSAGE")" == "Release $tag" ]]
           file="Product-Conference-Selector-$version.zip"
-          get_file CHANGELOG.md > log.md
+          cp CHANGELOG.md log.md
           [[ "$(grep -m1 '^## ' log.md)" == "## $version" ]]
           awk '/^## / { if (++n==2) exit; next } n==1' log.md > notes.md
-          get_file "dist/$file" > "$file"
+          cp "dist/$file" "$file"
           digest=$(sha256sum "$file" | cut -d' ' -f1)
           grep -Fq "$digest" notes.md
           grep -Fq "$file" notes.md
